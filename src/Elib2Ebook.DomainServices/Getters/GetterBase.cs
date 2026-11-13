@@ -262,7 +262,7 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
                 continue;
             }
 
-            var t = book.Resources.Images.FirstOrDefault(i => i.AbsolutePath.EndsWith(path.Trim('.')));
+            var t = book.Resources.Images.FirstOrDefault(i => i.AbsolutePath.EndsWith("/" + path.TrimStart('.', '/')));
             if (t == null)
             {
                 img.Remove();

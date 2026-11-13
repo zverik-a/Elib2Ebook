@@ -105,10 +105,24 @@ public static class HttpClientExtensions
         return await SendWithRetry(() => client.PostAsync(url, content), errorTimeout);
     }
 
-    public static async Task<HtmlDocument> GetHtmlDocWithTriesAsync(this HttpClient client, Uri url, Encoding encoding = null)
+    public static async Task<HtmlDocument> GetHtmlDocWithTriesAsync(this HttpClient client, Uri url, Encoding encoding = null, TimeSpan errorTimeout = default)
     {
-        using var response = await client.GetWithTriesAsync(url);
-        return await response.Content.ReadAsStreamAsync().ContinueWith(t => t.Result.AsHtmlDoc(encoding));
+        using var response = await client.GetWithTriesAsync(url, errorTimeout);
+        return await ReadHtmlDoc(response, url, encoding);
+    }
+
+    /// <summary>
+    /// Ошибку сервера (5xx, 429) после всех повторов не выдаем за страницу, иначе текст ошибки попадет в книгу.
+    /// Остальные коды (например, 404) отдаем как есть — часть геттеров разбирает такие страницы.
+    /// </summary>
+    private static async Task<HtmlDocument> ReadHtmlDoc(HttpResponseMessage response, Uri url, Encoding encoding)
+    {
+        if ((int)response.StatusCode >= 500 || response.StatusCode == HttpStatusCode.TooManyRequests)
+        {
+            throw new HttpRequestException($"Ошибка запроса {url}. Код {(int)response.StatusCode} ({response.StatusCode})", null, response.StatusCode);
+        }
+
+        return (await response.Content.ReadAsStreamAsync()).AsHtmlDoc(encoding);
     }
 
     public static async Task<T> GetFromJsonWithTriesAsync<T>(this HttpClient client, Uri url, TimeSpan errorTimeout = default)
@@ -154,7 +168,7 @@ public static class HttpClientExtensions
     public static async Task<HtmlDocument> PostHtmlDocWithTriesAsync(this HttpClient client, Uri url, HttpContent content, Encoding encoding = null)
     {
         using var response = await client.PostWithTriesAsync(url, content);
-        return await response.Content.ReadAsStreamAsync().ContinueWith(t => t.Result.AsHtmlDoc(encoding));
+        return await ReadHtmlDoc(response, url, encoding);
     }
 
     private static async Task<string> SafeReadAsStringAsync(HttpContent content)

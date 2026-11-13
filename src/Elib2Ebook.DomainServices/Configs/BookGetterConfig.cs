@@ -121,7 +121,16 @@ public class BookGetterConfig : IDisposable
     public void Dispose()
     {
         Client?.Dispose();
-        TempFolder?.Dispose();
+
+        // Папку, созданную нами во временном каталоге, удаляем целиком: картинки глав никто больше не удаляет
+        if (Options is { SaveTemp: false, TempPath: null })
+        {
+            TempFolder?.DeleteForce();
+        }
+        else
+        {
+            TempFolder?.Dispose();
+        }
     }
 
     public static BookGetterConfig GetDefault(Options options, ILogger logger)
@@ -148,7 +157,8 @@ public class BookGetterConfig : IDisposable
             PooledConnectionLifetime = TimeSpan.FromMinutes(10),
         };
 
-        if (!options.StrictSsl)
+        // С паролем проверяем сертификат всегда, чтобы его нельзя было перехватить подменным сертификатом
+        if (!options.StrictSsl && string.IsNullOrWhiteSpace(options.Password))
         {
             // У многих сайтов просроченные или самоподписанные сертификаты, поэтому по умолчанию проверка отключена
             socketsHandler.SslOptions = new SslClientAuthenticationOptions

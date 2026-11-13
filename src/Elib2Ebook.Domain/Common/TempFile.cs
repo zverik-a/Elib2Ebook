@@ -16,7 +16,7 @@ public class TempFile : IDisposable
 
     public string FilePath => Path.Combine(Directory, FullName);
 
-    public long Size => Content.Length;
+    public long Size => File.Exists(FilePath) ? new FileInfo(FilePath).Length : 0;
 
     private TempFile(Uri url, string directory, string name, string extension)
     {

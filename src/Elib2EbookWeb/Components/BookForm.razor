@@ -419,10 +419,9 @@
         _options.Format = _formats;
         _options.Url = [_url];
 
-        if (int.TryParse(_startNumStr, out var startNum))
-            _options.Start = startNum;
-        if (int.TryParse(_endNumStr, out var endNum))
-            _options.End = endNum;
+        // Пустое поле сбрасывает прошлое значение
+        _options.Start = int.TryParse(_startNumStr, out var startNum) ? startNum : null;
+        _options.End = int.TryParse(_endNumStr, out var endNum) ? endNum : null;
 
         _onGenerate = true;
         _showMenu = false;

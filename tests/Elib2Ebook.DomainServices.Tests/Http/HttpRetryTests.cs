@@ -92,6 +92,26 @@ public class HttpRetryTests
     }
 
     [Fact]
+    public async Task HtmlDoc_ServerErrorAfterRetries_Throws()
+    {
+        var handler = new SequenceHandler(() => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("<html>down</html>") });
+        using var client = new HttpClient(handler);
+
+        await Assert.ThrowsAnyAsync<Exception>(() => client.GetHtmlDocWithTriesAsync(Url, errorTimeout: FastRetry));
+    }
+
+    [Fact]
+    public async Task HtmlDoc_NotFound_StillReturnsPage()
+    {
+        var handler = new SequenceHandler(() => new HttpResponseMessage(HttpStatusCode.NotFound) { Content = new StringContent("<p>nope</p>") });
+        using var client = new HttpClient(handler);
+
+        var doc = await client.GetHtmlDocWithTriesAsync(Url);
+
+        Assert.Contains("nope", doc.DocumentNode.InnerHtml);
+    }
+
+    [Fact]
     public async Task Post_CanResendBody()
     {
         var bodies = new List<string>();

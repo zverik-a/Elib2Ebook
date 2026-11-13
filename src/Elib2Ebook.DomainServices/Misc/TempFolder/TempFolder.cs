@@ -26,6 +26,10 @@ public class TempFolder : IDisposable
 
     public void DeleteForce()
     {
-        Directory.Delete(Path, true);
+        // Конфиг освобождается дважды (напрямую и через геттер), поэтому папки уже может не быть
+        if (Directory.Exists(Path))
+        {
+            Directory.Delete(Path, true);
+        }
     }
 }

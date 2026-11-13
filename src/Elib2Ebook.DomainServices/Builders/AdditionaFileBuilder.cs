@@ -17,7 +17,7 @@ public class AdditionaFileBuilder(Options options, ILogger logger)
 
     public async Task Build(Book book)
     {
-        var additionalPath = BookNameBuilder.Build(options.BookNamePattern, book);
+        var additionalPath = BookNameBuilder.Build(options.BookNamePattern, book).Crop(100);
         if (!string.IsNullOrWhiteSpace(options.SavePath))
         {
             additionalPath = Path.Combine(options.SavePath, additionalPath);
@@ -36,7 +36,7 @@ public class AdditionaFileBuilder(Options options, ILogger logger)
                     continue;
                 }
 
-                var subPath = Path.Combine(additionalPath, AdditionalTypeEnum.Images.ToString(), chapter.Title.RemoveInvalidChars());
+                var subPath = Path.Combine(additionalPath, AdditionalTypeEnum.Images.ToString(), chapter.Title.RemoveInvalidChars().Crop(100));
                 CreateDirectory(subPath);
 
                 logger.LogInformation($"Начинаю сохранение изображений из части {chapter.Title.CoverQuotes()}");
