@@ -14,6 +14,7 @@
 > * **Сеть**: HTTP/2, дробная задержка `--delay 0.5`, повторы запросов с экспоненциальной задержкой и учетом `Retry-After`, без бессмысленных повторов на 404, надежная обработка редиректов, опция `--strict-ssl`;
 > * **CLI** возвращает код выхода: `0` — успех, `1` — ошибка генерации книги, `2` — неверные параметры, неподдерживаемый сайт или ошибка авторизации;
 > * исправлено падение на ссылке `https://books.yandex.ru/` без пути;
+> * временные картинки удаляются после работы; ошибка сервера после всех повторов не попадает в книгу текстом страницы; с `--password` сертификат сайта проверяется всегда; вывод сборки в одну папку `artifacts/`;
 > * дополнительные тесты (диапазоны глав, повторы запросов, EPUB/WebP, выбор геттера по ссылке).
 >
 > Релизы форка: https://github.com/zverik-a/Elib2Ebook/releases (с суффиксом `-fork`).
@@ -214,12 +215,30 @@ cd Elib2Ebook
 
 dotnet publish src/Elib2EbookCli/Elib2EbookCli.csproj \
   -c Release \
-  -o ./publish/cli
+  -o ./artifacts/publish/cli
 
 dotnet publish src/Elib2EbookWeb/Elib2EbookWeb.csproj \
   -c Release \
-  -o ./publish/web
+  -o ./artifacts/publish/web
 ```
+
+### Структура проекта
+
+Весь код лежит в `src/`, тесты в `tests/`. Результаты сборки (`bin/`, `obj/`) собираются в одну папку `artifacts/` в корне: ее можно удалить в любой момент, следующая сборка создаст ее заново.
+
+| Что ищете | Где лежит |
+|---|---|
+| Поддержка конкретного сайта | `src/ExternalServices/Elib2Ebook.ExternalServices.<Сайт>/` — один проект на сайт, главный файл `<Сайт>Getter.cs` |
+| Сохранение в форматы (epub, fb2, cbz, txt, json) | `src/Elib2Ebook.DomainServices/Builders/` |
+| Параметры командной строки | `src/Elib2Ebook.DomainServices/Configs/Options.cs` |
+| HTTP-клиент, повторы запросов, прокси | `src/Elib2Ebook.DomainServices/Configs/BookGetterConfig.cs`, `Extensions/HttpClientExtensions.cs` |
+| Общая логика всех сайтов (картинки, диапазон глав) | `src/Elib2Ebook.DomainServices/Getters/GetterBase.cs` |
+| Модели книги, главы, автора | `src/Elib2Ebook.Domain/` |
+| Шаблон главы, стили и шрифты EPUB | `src/Elib2Ebook.DomainServices/Patterns/` |
+| Консольная утилита | `src/Elib2EbookCli/Program.cs` |
+| Веб-версия | `src/Elib2EbookWeb/Components/` |
+
+Подробнее об устройстве — в [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ---
 

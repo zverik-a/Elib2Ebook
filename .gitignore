@@ -15,6 +15,7 @@
 _ReSharper*/
 
 # Build
+artifacts/
 dist/
 .dist/
 *.nupkg

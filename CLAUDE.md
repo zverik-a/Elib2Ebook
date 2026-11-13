@@ -30,12 +30,17 @@ To check a getter, run the CLI against a real book URL from that site and use `-
 
 The pipeline is URL → **Getter** → `Book` → **Builder(s)** → file.
 
+All source lives under `src/` and `tests/`. `UseArtifactsOutput` in `Directory.Build.props` sends every project's `bin/obj` to one root `artifacts/` folder (gitignored), so project folders hold only source.
+
+A graphify knowledge graph of the code is in `graphify-out/` (kept current by git hooks). For structural questions, `graphify query "<question>"` is quicker than grepping.
+
 - `src/Elib2Ebook.Domain`: the models (`Book`, `Chapter`, `Author`, `TempFile`).
 - `src/Elib2Ebook.DomainServices`: the shared logic.
-  - **Config:** `Configs/BookGetterConfig` builds the shared `HttpClient`. It uses `SocketsHttpHandler` with HTTP/2, plus a `RedirectHandler` that follows HTTPS→HTTP redirects (which `SocketsHttpHandler` refuses) and applies `--delay`. FlareSolverr's `ClearanceHandler` wraps the chain when `--flare` is set.
+  - **Config:** `Configs/BookGetterConfig` builds the shared `HttpClient`. It uses `SocketsHttpHandler` with HTTP/2, plus a `RedirectHandler` that follows HTTPS→HTTP redirects (which `SocketsHttpHandler` refuses) and applies `--delay`. FlareSolverr's `ClearanceHandler` wraps the chain when `--flare` is set. Certificate checks are off unless `--strict-ssl`, but always on when `--password` is set. `Dispose` deletes the auto-created temp folder (chapter images included) unless `--save-temp` or `--temp` is given.
   - **Retries:** `Extensions/HttpClientExtensions` holds the `*WithTriesAsync` helpers, which all go through a single `SendWithRetry`:
     - at most 5 attempts, with exponential backoff and jitter
-    - on 429, waits for the time in `Retry-After`
+    - `GetHtmlDocWithTriesAsync`/`PostHtmlDocWithTriesAsync` throw on 5xx/429 after the last attempt but still return 404 pages (some getters parse them)
+    - on 429, waits for the time in `Retry-After` (capped at 120 s)
     - 400, 401, 404, 405 and 410 are returned at once; 403 is retried
     - after the last attempt, the last failed response is returned rather than thrown, so callers check `StatusCode`
   - **Getters:** `Getters/GetterBase` provides `SliceToc` (the `--start/--end/--start-name/--end-name` logic, including negative indexes), `GetImages`/`SaveImage` (image requests send `Referer = SystemUrl`) and `FillChaptersFromEpub`.
