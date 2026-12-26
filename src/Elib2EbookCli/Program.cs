@@ -104,6 +104,7 @@ internal static class Program
         foreach (var url in urls)
         {
             logger.LogInformation($"Начинаю генерацию книги {url.ToString().CoverQuotes()}");
+            var failuresBefore = getterConfig.Failures;
             try
             {
                 var book = await getter.Get(url);
@@ -120,6 +121,13 @@ internal static class Program
                 if (!options.SaveTemp)
                 {
                     book.Dispose();
+                }
+
+                var lost = getterConfig.Failures - failuresBefore;
+                if (lost > 0)
+                {
+                    logger.LogInformation($"Книга {url} сохранена не полностью: не загружено глав и картинок: {lost}");
+                    exitCode = EXIT_BOOK_FAILED;
                 }
             }
             catch (TaskCanceledException)

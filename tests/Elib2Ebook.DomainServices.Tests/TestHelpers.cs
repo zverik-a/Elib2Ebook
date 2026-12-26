@@ -42,5 +42,7 @@ internal class TestGetter(BookGetterConfig config) : GetterBase(config)
 
     public Task<IEnumerable<Chapter>> FromEpub(Elib2Ebook.Domain.Common.TempFile file) => FillChaptersFromEpub(file);
 
+    public Task<IEnumerable<Elib2Ebook.Domain.Common.TempFile>> Images(HtmlAgilityPack.HtmlDocument doc) => GetImages(doc, SystemUrl);
+
     public override Task<Book> Get(Uri url) => throw new NotSupportedException();
 }

@@ -64,6 +64,7 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
             if (response is not { StatusCode: HttpStatusCode.OK })
             {
                 Config.Logger.LogWarning($"Не удалось загрузить картинку {uri}. Код {(int?)response?.StatusCode}");
+                Config.AddFailure();
                 return null;
             }
 
@@ -77,6 +78,7 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
         catch (Exception ex)
         {
             Config.Logger.LogWarning($"Не удалось загрузить картинку {uri}. {ex.Message}");
+            Config.AddFailure();
             return null;
         }
     }
@@ -91,8 +93,15 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
         var images = new ConcurrentBag<Tuple<TempFile, int>>();
         var toRemove = new ConcurrentBag<HtmlNode>();
         var tuples = doc.QuerySelectorAll("img, image").Select((img, i) => Tuple.Create(img, i));
+        // С --delay запросы идут по очереди, и ожидание входит в timeout: параллельные картинки не дождались бы
+        var parallel = new ParallelOptions
+        {
+            MaxDegreeOfParallelism = Config.Options.Delay > 0 ? 1 : Environment.ProcessorCount,
+        };
+
         await Parallel.ForEachAsync(
             tuples,
+            parallel,
             async (t, _) =>
             {
                 var img = t.Item1;
@@ -350,7 +359,8 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
         var chapter = new HtmlDocument();
 
         var book = SliceBook(epubBook, epubChapter);
-        var startNode = string.IsNullOrWhiteSpace(epubChapter.HashLocation) ? book.DocumentNode : book.QuerySelector($"#{epubChapter.HashLocation}");
+        // Ссылка из оглавления на несуществующий якорь: берем главу с начала файла
+        var startNode = book.DocumentNode.Descendants().FirstOrDefault(n => !string.IsNullOrWhiteSpace(epubChapter.HashLocation) && n.Id == epubChapter.HashLocation) ?? book.DocumentNode;
         var needStop = false;
 
         var layer = (startNode.ParentNode ?? startNode).CloneNode(false);

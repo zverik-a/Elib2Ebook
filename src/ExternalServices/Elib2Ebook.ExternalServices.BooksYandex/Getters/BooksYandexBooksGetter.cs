@@ -66,6 +66,8 @@ public class BooksYandexBooksGetter(BookGetterConfig config) : BooksYandexGetter
             var epubResponse = await Config.Client.GetAsync(requestUri);
             if (epubResponse.StatusCode != HttpStatusCode.OK)
             {
+                Config.Logger.LogWarning($"Не удалось загрузить эпизод {episode.Title.CoverQuotes()}. Код {(int)epubResponse.StatusCode}");
+                Config.AddFailure();
                 continue;
             }
 

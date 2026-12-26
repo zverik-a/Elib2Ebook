@@ -414,8 +414,14 @@ public abstract class NewLibSocialGetterBase(BookGetterConfig config) : GetterBa
             {
                 // Повторы уже выполнены внутри GetFromJsonWithTriesAsync — пропускаем главу, но не всю книгу
                 failed++;
+                Config.AddFailure();
                 Config.Logger.LogError($"Не удалось загрузить главу {title.CoverQuotes()}. {ex.Message}");
             }
+        }
+
+        if (failed > 0 && failed == toc.Length)
+        {
+            throw new Exception("Не удалось загрузить ни одной главы");
         }
 
         if (failed > 0)

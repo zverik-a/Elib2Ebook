@@ -172,6 +172,15 @@ public class BookGetterConfig : IDisposable
         }
     }
 
+    private int _failures;
+
+    /// <summary>
+    /// Сколько глав и картинок потеряно: книга сохраняется, но запуск считается неуспешным
+    /// </summary>
+    public int Failures => _failures;
+
+    public void AddFailure() => Interlocked.Increment(ref _failures);
+
     public HttpClient Client { get; }
 
     public Options Options { get; }
