@@ -126,7 +126,7 @@ public class Fb2Builder : BuilderBase
     private XElement CreateTitle(string text)
     {
         var p = CreateXElement("p");
-        p.Value = text.HtmlDecode().ReplaceNewLine();
+        p.Value = text.DecodeText().CleanInvalidXmlChars().ReplaceNewLine();
 
         var title = CreateXElement("title");
 
@@ -383,7 +383,7 @@ public class Fb2Builder : BuilderBase
             return;
         }
 
-        var nodeText = node.InnerText.HtmlDecode().CleanInvalidXmlChars();
+        var nodeText = node.InnerText.DecodeText().CleanInvalidXmlChars();
         if (node.InnerText.StartsWith(" "))
         {
             nodeText = " " + nodeText;

@@ -141,7 +141,7 @@ public class LibboxGetter(BookGetterConfig config) : GetterBase(config)
     private static Author GetAuthor(HtmlDocument doc, Uri url)
     {
         var author = doc.QuerySelector("div.author a");
-        return new Author(author.InnerText.HtmlDecode(), url.MakeRelativeUri(author.Attributes["href"]?.Value ?? string.Empty));
+        return new Author(author.InnerText.DecodeText(), url.MakeRelativeUri(author.Attributes["href"]?.Value ?? string.Empty));
     }
 
     private Task<TempFile> GetCover(HtmlDocument doc, Uri bookUri)

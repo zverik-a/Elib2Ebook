@@ -90,14 +90,30 @@ public static class StringExtensions
             return self;
         }
 
-        var temp = HttpUtility.HtmlDecode(self.Replace("&gt;", "").Replace("&lt;", ""));
+        var temp = DecodeOnce(self);
         while (temp != self)
         {
             self = temp;
-            temp = HttpUtility.HtmlDecode(self.Replace("&gt;", "").Replace("&lt;", ""));
+            temp = DecodeOnce(self);
         }
 
         return self.Trim();
+    }
+
+    // &lt; и &gt; остаются сущностями: иначе текст вроде "<b>" превратился бы в разметку
+    private static string DecodeOnce(string self)
+    {
+        var guarded = Regex.Replace(self, "&(lt|#0*60|#x0*3[cC]);", "\uE000");
+        guarded = Regex.Replace(guarded, "&(gt|#0*62|#x0*3[eE]);", "\uE001");
+        return HttpUtility.HtmlDecode(guarded).Replace("\uE000", "&lt;").Replace("\uE001", "&gt;");
+    }
+
+    /// <summary>
+    /// Полное декодирование для обычного текста (названия, имена, ссылки), который не разбирается как разметка
+    /// </summary>
+    public static string DecodeText(this string self)
+    {
+        return self?.HtmlDecode().Replace("&lt;", "<").Replace("&gt;", ">");
     }
 
     public static string CoverTag(this string self, string tag)
@@ -107,7 +123,7 @@ public static class StringExtensions
 
     public static string CleanInvalidXmlChars(this string self)
     {
-        return string.IsNullOrWhiteSpace(self) ? self : Regex.Replace(self, "[\x00-\x08\x0B\x0C\x0E-\x1F\x26]", string.Empty, RegexOptions.Compiled);
+        return string.IsNullOrWhiteSpace(self) ? self : Regex.Replace(self, "[\x00-\x08\x0B\x0C\x0E-\x1F]", string.Empty, RegexOptions.Compiled);
     }
 
     public static string ReplaceNewLine(this string self)

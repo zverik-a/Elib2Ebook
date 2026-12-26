@@ -27,7 +27,7 @@ public static class HtmlDocumentExtensions
 
     public static string GetText(this HtmlNode node)
     {
-        return node?.InnerText?.HtmlDecode();
+        return node?.InnerText?.DecodeText();
     }
 
     public static HtmlDocument RemoveNodes(this HtmlDocument doc, Func<HtmlNode, bool> predicate)

@@ -33,7 +33,7 @@ public class RanobesComGetter(BookGetterConfig config) : GetterBase(config)
         {
             Cover = await GetCover(doc, url),
             Chapters = await FillChapters(doc, url),
-            Title = doc.QuerySelector("h1.title").FirstChild.InnerText.Trim().HtmlDecode(),
+            Title = doc.QuerySelector("h1.title").FirstChild.InnerText.Trim().DecodeText(),
             Author = new Author(doc.GetTextBySelector("span[itemprop=creator]") ?? "Ranobes"),
             Annotation = doc.QuerySelector("div[itemprop=description]")?.RemoveNodes("style")?.InnerHtml
         };
@@ -185,7 +185,7 @@ public class RanobesComGetter(BookGetterConfig config) : GetterBase(config)
 
     private Uri GetTocLink(HtmlDocument doc, Uri uri)
     {
-        var relativeUri = doc.QuerySelector("div.r-fullstory-btns a[title~=оглавление]").Attributes["href"].Value.HtmlDecode();
+        var relativeUri = doc.QuerySelector("div.r-fullstory-btns a[title~=оглавление]").Attributes["href"].Value.DecodeText();
         if (!relativeUri.Contains("chapters"))
         {
             relativeUri = $"/chapters/{string.Join("-", GetId(uri).Split(".")[0].Split("-").Skip(1))}";

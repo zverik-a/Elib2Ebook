@@ -173,7 +173,7 @@ public class LitmirGetter(BookGetterConfig config) : GetterBase(config)
                 {
                     await AddChapter(result, chapter, text);
                     text.Clear();
-                    chapter = CreateChapter(node.InnerText.HtmlDecode());
+                    chapter = CreateChapter(node.InnerText.DecodeText());
                 }
             }
         }

@@ -1,12 +1,14 @@
 ﻿using System.Collections.Concurrent;
 using System.IO.Compression;
 using System.Text.RegularExpressions;
+using System.Web;
 using Elib2Ebook.Domain.Book;
 using Elib2Ebook.Domain.Common;
 using Elib2Ebook.DomainServices.Configs;
 using Elib2Ebook.DomainServices.Extensions;
 using EpubSharp;
 using EpubSharp.Format;
+using HtmlAgilityPack;
 using Microsoft.Extensions.Logging;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Webp;
@@ -45,7 +47,23 @@ public partial class EpubBuilder(Options options, ILogger logger) : BuilderBase(
     /// <returns></returns>
     private static string ApplyPattern(string pattern, string title, string decodeText)
     {
-        return pattern.Replace("{title}", title.CleanInvalidXmlChars().ReplaceNewLine()).Replace("{body}", decodeText.HtmlDecode().CleanInvalidXmlChars()).AsXHtmlDoc().AsString();
+        var doc = pattern.Replace("{title}", title.DecodeText().CleanInvalidXmlChars().ReplaceNewLine().HtmlEncode()).Replace("{body}", decodeText.HtmlDecode().CleanInvalidXmlChars()).AsXHtmlDoc();
+
+        // При записи XML сам экранирует "&" и "<", поэтому в узлах должны лежать символы, а не сущности
+        foreach (var node in doc.DocumentNode.Descendants())
+        {
+            if (node is HtmlTextNode text)
+            {
+                text.Text = HttpUtility.HtmlDecode(text.Text);
+            }
+
+            foreach (var attribute in node.Attributes)
+            {
+                attribute.Value = HttpUtility.HtmlDecode(attribute.Value);
+            }
+        }
+
+        return doc.AsString();
     }
 
     /// <summary>
@@ -177,7 +195,7 @@ public partial class EpubBuilder(Options options, ILogger logger) : BuilderBase(
                 }
             }
 
-            _writer.AddChapter(chapter.Title.HtmlDecode().ReplaceNewLine().RemoveInvalidChars(), ApplyPattern(pattern, chapter.Title, ReplaceConvertedImages(chapter.Content, chapter.Images)));
+            _writer.AddChapter(chapter.Title.DecodeText().ReplaceNewLine().RemoveInvalidChars(), ApplyPattern(pattern, chapter.Title, ReplaceConvertedImages(chapter.Content, chapter.Images)));
         }
 
         WithFiles(Options.ResourcesPath, "*.ttf");

@@ -81,7 +81,7 @@ public class LitmarketGetter(BookGetterConfig config) : GetterBase(config)
 
         return new Seria
         {
-            Name = parts[0].HtmlDecode(), Number = parts[1].HtmlDecode(), Url = url.MakeRelativeUri(a.Attributes["href"].Value)
+            Name = parts[0].DecodeText(), Number = parts[1].DecodeText(), Url = url.MakeRelativeUri(a.Attributes["href"].Value)
         };
     }
 

@@ -50,7 +50,7 @@ public class ReadliGetter(BookGetterConfig config) : GetterBase(config)
     private static Author GetAuthor(HtmlDocument doc, Uri url)
     {
         var author = doc.QuerySelector("a.main-info__link");
-        return new Author(author.InnerText.HtmlDecode(), url.MakeRelativeUri(author.Attributes["href"]?.Value ?? string.Empty));
+        return new Author(author.InnerText.DecodeText(), url.MakeRelativeUri(author.Attributes["href"]?.Value ?? string.Empty));
     }
 
     private static Seria GetSeria(HtmlDocument doc, Uri url)
@@ -75,7 +75,7 @@ public class ReadliGetter(BookGetterConfig config) : GetterBase(config)
 
         return new Seria
         {
-            Name = parts[0].HtmlDecode(), Number = parts[1].HtmlDecode(), Url = uri
+            Name = parts[0].DecodeText(), Number = parts[1].DecodeText(), Url = uri
         };
     }
 

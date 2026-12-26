@@ -28,7 +28,7 @@ public class FreedlitGetter(BookGetterConfig config) : GetterBase(config)
         SetToken();
         using var post = await Config.Client.PostAsJsonAsync(SystemUrl.MakeRelativeUri("/login"), GenerateAuthData());
         var doc = await post.Content.ReadAsStreamAsync().ContinueWith(c => c.Result.AsHtmlDoc());
-        var errors = doc.QuerySelector("#app").Attributes["data-page"].Value.HtmlDecode().Deserialize<FreedlitApp<FreedlitAuthError>>().Props.Errors;
+        var errors = doc.QuerySelector("#app").Attributes["data-page"].Value.DecodeText().Deserialize<FreedlitApp<FreedlitAuthError>>().Props.Errors;
 
         if (string.IsNullOrWhiteSpace(errors?.Email))
         {
@@ -59,7 +59,7 @@ public class FreedlitGetter(BookGetterConfig config) : GetterBase(config)
         url = SystemUrl.MakeRelativeUri($"/book/{GetId(url)}");
         var doc = await Config.Client.GetHtmlDocWithTriesAsync(url);
 
-        var freedlitBook = doc.QuerySelector("#app").Attributes["data-page"].Value.HtmlDecode().Deserialize<FreedlitApp<JsonObject>>().Props.Book;
+        var freedlitBook = doc.QuerySelector("#app").Attributes["data-page"].Value.DecodeText().Deserialize<FreedlitApp<JsonObject>>().Props.Book;
         SetToken();
 
         var book = new Book(url)

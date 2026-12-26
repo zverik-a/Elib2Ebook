@@ -87,7 +87,7 @@ public class FicbookGetter(BookGetterConfig config) : GetterBase(config)
         var doc = await Config.Client.GetHtmlDocWithTriesAsync(urlChapter.Url);
 
         var content = doc.QuerySelector("#content").RemoveNodes("div");
-        using var sr = new StringReader(content.InnerText.HtmlDecode());
+        using var sr = new StringReader(content.InnerText.DecodeText());
 
         var text = new StringBuilder();
         while (true)

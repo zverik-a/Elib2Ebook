@@ -100,6 +100,6 @@ public abstract class Fb2TopGetterBase(BookGetterConfig config) : GetterBase(con
     private Task<TempFile> GetCover(HtmlDocument doc, Uri url)
     {
         var imagePath = doc.QuerySelector("img.book-info-poster-img")?.Attributes["src"]?.Value;
-        return !string.IsNullOrWhiteSpace(imagePath) ? SaveImage(url.MakeRelativeUri(imagePath.HtmlDecode())) : Task.FromResult(default(TempFile));
+        return !string.IsNullOrWhiteSpace(imagePath) ? SaveImage(url.MakeRelativeUri(imagePath.DecodeText())) : Task.FromResult(default(TempFile));
     }
 }

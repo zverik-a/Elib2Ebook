@@ -279,7 +279,7 @@ public class ProdamanGetter : GetterBase
                     text.Append("</p>");
                     await AddChapter(result, chapter, text, url);
                     text.Clear();
-                    chapter = CreateChapter(Decode(node.InnerText.HtmlDecode()));
+                    chapter = CreateChapter(Decode(node.InnerText.DecodeText()));
                 }
             }
         }

@@ -99,7 +99,7 @@ public class HogwartsNetGetter(BookGetterConfig config) : GetterBase(config)
         }
 
         var text = new StringBuilder();
-        using var sr = new StringReader(doc.QuerySelector("#chap_text").RemoveNodes("center, div[id*=yandex]").InnerText.HtmlDecode());
+        using var sr = new StringReader(doc.QuerySelector("#chap_text").RemoveNodes("center, div[id*=yandex]").InnerText.DecodeText());
         while (true)
         {
             var line = await sr.ReadLineAsync();
