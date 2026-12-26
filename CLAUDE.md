@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This repo is zverik-a's fork of [OnlyFart/Elib2Ebook](https://github.com/OnlyFart/Elib2Ebook), licensed GPL-3.0. Remotes: `origin` = the fork, `upstream` = OnlyFart. The tool downloads books from many (mostly Russian-language) web libraries and saves them as epub, fb2, cbz, json, json_lite or txt. It targets .NET 10. Package versions are managed centrally in `Directory.Packages.props`, and the shared TargetFramework and Version live in `Directory.Build.props`.
+This repo is zverik-a's fork of [OnlyFart/Elib2Ebook](https://github.com/OnlyFart/Elib2Ebook), licensed GPL-3.0. Remotes: `origin` = the fork, `upstream` = OnlyFart. The tool downloads books from many (mostly Russian-language) web libraries and saves them as epub, fb2, cbz, json, json_lite or txt. It targets .NET 11. Package versions are managed centrally in `Directory.Packages.props`, and the shared TargetFramework and Version live in `Directory.Build.props`.
 
 `ARCHITECTURE.md` (upstream, in Russian) describes the layers in detail. Log messages, exceptions and comments are in Russian; keep new user-facing strings in Russian.
 
@@ -22,7 +22,7 @@ dotnet test tests/Elib2Ebook.DomainServices.Tests -c release --filter "FullyQual
 dotnet format whitespace src/Elib2EbookCli/Elib2EbookCli.csproj --verify-no-changes                    # CI formatting check
 ```
 
-Building `src/Elib2EbookWeb` needs the ASP.NET Core 10 targeting pack. On Arch/CachyOS that's `pacman -S aspnet-targeting-pack`; without it the build fails with `NETSDK1226`. All other projects build without it.
+Building `src/Elib2EbookWeb` needs the ASP.NET Core 11 targeting pack. Without it the build fails with `NETSDK1226`; add `-p:AllowMissingPrunePackageData=true` to build anyway. All other projects build without it.
 
 To check a getter, run the CLI against a real book URL from that site and use `--end 2` so only 2 chapters are fetched. The CLI exit codes are 0 (ok), 1 (a book failed) and 2 (bad args, unsupported site, or init/auth failure).
 
@@ -36,7 +36,7 @@ A graphify knowledge graph of the code is in `graphify-out/` (kept current by gi
 
 - `src/Elib2Ebook.Domain`: the models (`Book`, `Chapter`, `Author`, `TempFile`).
 - `src/Elib2Ebook.DomainServices`: the shared logic.
-  - **Config:** `Configs/BookGetterConfig` builds the shared `HttpClient`. It uses `SocketsHttpHandler` with HTTP/2, plus a `RedirectHandler` that follows HTTPS→HTTP redirects (which `SocketsHttpHandler` refuses) and applies `--delay`. FlareSolverr's `ClearanceHandler` wraps the chain when `--flare` is set. Certificate checks are off unless `--strict-ssl`, but always on when `--password` is set. `Dispose` deletes the auto-created temp folder (chapter images included) unless `--save-temp` or `--temp` is given.
+  - **Config:** `Configs/BookGetterConfig` builds the shared `HttpClient`. It uses `SocketsHttpHandler` with HTTP/2, plus a `RedirectHandler` that follows HTTPS→HTTP redirects (which `SocketsHttpHandler` refuses) and applies `--delay`. FlareSolverr's `ClearanceHandler` wraps the chain when `--flare` is set. Certificate checks are off unless `--strict-ssl`, but always on when `--password` or `--token` is set. `RedirectHandler` follows all redirects and strips credential headers on a host change, on HTTPS→HTTP, and for pictures on foreign hosts. `Dispose` deletes the auto-created temp folder (chapter images included) unless `--save-temp` or `--temp` is given.
   - **Retries:** `Extensions/HttpClientExtensions` holds the `*WithTriesAsync` helpers, which all go through a single `SendWithRetry`:
     - at most 5 attempts, with exponential backoff and jitter
     - `GetHtmlDocWithTriesAsync`/`PostHtmlDocWithTriesAsync` throw on 5xx/429 after the last attempt but still return 404 pages (some getters parse them)
