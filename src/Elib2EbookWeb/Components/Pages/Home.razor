@@ -27,7 +27,6 @@
     {
         using var tempSave = TempFolderFactory.Create("Books_" + Guid.NewGuid());
 
-        options.Timeout = 10;
         options.SavePath = tempSave.Path;
 
         try

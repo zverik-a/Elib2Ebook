@@ -416,7 +416,8 @@
             return;
         }
 
-        _options.Format = _formats;
+        // Копия: карточки форматов можно нажимать, пока идет генерация
+        _options.Format = _formats.ToList();
         _options.Url = [_url];
 
         // Пустое поле сбрасывает прошлое значение

@@ -20,6 +20,8 @@ public class LitgorodGetter(BookGetterConfig config) : GetterBase(config)
     public override async Task<Book> Get(Uri url)
     {
         url = SystemUrl.MakeRelativeUri($"/books/view/{GetId(url)}");
+        // Веб-версия вызывает Get дважды, а второе значение Referer добавить нельзя
+        Config.Client.DefaultRequestHeaders.Remove("Referer");
         Config.Client.DefaultRequestHeaders.Add("Referer", url.ToString());
         var doc = await Config.Client.GetHtmlDocWithTriesAsync(url);
 
