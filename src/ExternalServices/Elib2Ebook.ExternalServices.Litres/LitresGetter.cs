@@ -1,4 +1,4 @@
-using System.IO.Compression;
+﻿using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -27,6 +27,17 @@ public class LitresGetter(BookGetterConfig config) : GetterBase(config)
 
     private static Uri GetShortUri(LitresArt art)
         => new($"https://catalit.litres.ru/pub/t/{art.Id}.fb3");
+
+    /// <summary>
+    /// Имя файла кеша зависит от пароля, чтобы чужую сессию нельзя было получить по одному логину.
+    /// PBKDF2, чтобы пароль было дорого подобрать по имени файла.
+    /// </summary>
+    public static string GetCacheName(string login, string password)
+    {
+        var salt = Encoding.UTF8.GetBytes("elib2ebook:" + login);
+        var hash = Rfc2898DeriveBytes.Pbkdf2(password, salt, 100_000, HashAlgorithmName.SHA256, 16);
+        return $"{login.RemoveInvalidChars()}-{Convert.ToHexString(hash)}";
+    }
 
     private static long GetCurrentMilli()
     {
@@ -97,18 +108,24 @@ public class LitresGetter(BookGetterConfig config) : GetterBase(config)
             Directory.CreateDirectory(directory);
         }
 
-        var saveCreds = $"{directory}/{Config.Options.Login.RemoveInvalidChars()}";
+        var saveCreds = $"{directory}/{GetCacheName(Config.Options.Login, Config.Options.Password)}";
         if (File.Exists(saveCreds))
         {
             _authData = await File.ReadAllTextAsync(saveCreds).ContinueWith(t => t.Result.Deserialize<LitresAuthResponseData>());
             Config.Client.DefaultRequestHeaders.Add("Session-Id", _authData.Sid);
 
-            var checkResponse = await Config.Client.GetFromJsonAsync<LitresStaticResponse<LitresMe>>("https://api.litres.ru/foundation/api/users/me/detailed");
-            if (checkResponse?.Payload?.Data != null)
+            // Просроченная сессия дает 401 или пустые данные: тогда входим заново
+            using var check = await Config.Client.GetAsync("https://api.litres.ru/foundation/api/users/me/detailed");
+            if (check.IsSuccessStatusCode)
             {
-                _me = checkResponse.Payload.Data;
-                return;
+                _me = (await check.Content.ReadFromJsonAsync<LitresStaticResponse<LitresMe>>())?.Payload?.Data;
+                if (_me != null)
+                {
+                    return;
+                }
             }
+
+            Config.Client.DefaultRequestHeaders.Remove("Session-Id");
         }
 
         var payload = new LitresAuthData
