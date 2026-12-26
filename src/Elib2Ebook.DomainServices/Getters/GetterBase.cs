@@ -136,6 +136,17 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
         return images.OrderBy(t => t.Item2).Select(t => t.Item1);
     }
 
+    /// <summary>
+    /// Ждет, пока пользователь решит капчу. Без клавиатуры (Docker, пайп, веб) бросает ошибку вместо бесконечного цикла.
+    /// </summary>
+    protected static void WaitForCaptcha(Uri url, TextReader input)
+    {
+        if (input.ReadLine() == null)
+        {
+            throw new Exception($"Обнаружена капча на {url}, а нажать Enter некому. Решите капчу в браузере и запустите программу из терминала.");
+        }
+    }
+
     public virtual Task Authorize()
     {
         return Task.CompletedTask;

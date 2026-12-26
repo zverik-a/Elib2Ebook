@@ -15,6 +15,8 @@ public class BookstabGetter(BookGetterConfig config) : GetterBase(config)
 {
     protected override Uri SystemUrl => new("https://bookstab.ru/");
 
+    public TimeSpan RetryDelay { get; init; } = TimeSpan.FromSeconds(10);
+
     private Uri _apiUrl => new($"https://api.{SystemUrl.Host}/");
 
     protected override string GetId(Uri url)
@@ -84,13 +86,20 @@ public class BookstabGetter(BookGetterConfig config) : GetterBase(config)
 
     private async Task<HtmlDocument> GetChapter(int chapterId, string bookId)
     {
-        while (true)
+        const int maxTries = 5;
+        for (var attempt = 1;; attempt++)
         {
             using var response = await Config.Client.GetAsync(_apiUrl.MakeRelativeUri($"/api/reader-get/{bookId}/{chapterId}"));
             if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests)
             {
+                // 403 бывает и из-за частых запросов, и у закрытой или платной главы
+                if (attempt == maxTries)
+                {
+                    throw new Exception($"Глава {chapterId} недоступна (код {(int)response.StatusCode}). Возможно, она платная: укажите --login и --password.");
+                }
+
                 Config.Logger.LogInformation("Очень много запросов. Подождем...");
-                await Task.Delay(TimeSpan.FromSeconds(10));
+                await Task.Delay(RetryDelay);
                 continue;
             }
 

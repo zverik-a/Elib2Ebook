@@ -58,7 +58,7 @@ public class RanobeHubGetter(BookGetterConfig config) : GetterBase(config)
         while (doc.QuerySelector("div[data-callback=correctCaptcha]") != null)
         {
             Config.Logger.LogInformation($"Обнаружена капча. Перейдите по ссылке {url}, введите капчу и нажмите Enter...");
-            Console.Read();
+            WaitForCaptcha(url.AsUri(), Console.IsInputRedirected ? TextReader.Null : Console.In);
             doc = await Config.Client.GetHtmlDocWithTriesAsync(url.AsUri());
         }
 

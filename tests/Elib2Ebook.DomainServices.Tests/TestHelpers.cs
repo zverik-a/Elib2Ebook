@@ -38,5 +38,7 @@ internal class TestGetter(BookGetterConfig config) : GetterBase(config)
 
     public IEnumerable<T> Slice<T>(ICollection<T> toc, Func<T, string> selector) => SliceToc(toc, selector);
 
+    public static void Captcha(TextReader input) => WaitForCaptcha(new Uri("https://test.invalid/"), input);
+
     public override Task<Book> Get(Uri url) => throw new NotSupportedException();
 }
