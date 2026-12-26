@@ -37,7 +37,7 @@ public class Options
     public bool Cover { get; set; }
 
     [Option('t', "timeout", Required = false, HelpText = "Timeout для запросов в секундах", Default = 120)]
-    public int Timeout { get; set; }
+    public int Timeout { get; set; } = 120;
 
     [Option('d', "delay", Required = false, HelpText = "Задержка между запросами в секундах (можно дробную, например 0.5)", Default = 0.0)]
     public double Delay { get; set; }
