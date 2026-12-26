@@ -105,6 +105,7 @@ internal static class Program
             return EXIT_BAD_INPUT;
         }
 
+        options.Interactive = true;
         using var getterConfig = BookGetterConfig.GetDefault(options, logger);
 
         GetterBase getter;

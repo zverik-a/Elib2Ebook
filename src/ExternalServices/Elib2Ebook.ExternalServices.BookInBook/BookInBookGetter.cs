@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text;
 using Elib2Ebook.Domain.Book;
 using Elib2Ebook.Domain.Common;
@@ -71,6 +72,14 @@ public class BookInBookGetter(BookGetterConfig config) : GetterBase(config)
             using var response = await Config.Client.GetWithTriesAsync(uri, TimeSpan.FromMilliseconds(100));
             if (response == null)
             {
+                return sb.AsHtmlDoc();
+            }
+
+            // Ошибка сервера после всех повторов — не конец главы: часть текста потеряна
+            if ((int)response.StatusCode >= 500 || response.StatusCode == HttpStatusCode.TooManyRequests)
+            {
+                Config.Logger.LogWarning($"Не удалось загрузить часть главы {uri}. Код {(int)response.StatusCode}");
+                Config.AddFailure();
                 return sb.AsHtmlDoc();
             }
 

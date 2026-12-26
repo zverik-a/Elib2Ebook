@@ -90,6 +90,11 @@ public class Options
     [Option("max-image-size", Required = false, HelpText = "Максимальная сторона картинки в пикселях при --webp (0 - без изменений)", Default = 0)]
     public int MaxImageSize { get; set; }
 
+    /// <summary>
+    /// Можно ли ждать пользователя в консоли (капча). Только для CLI, не параметр командной строки
+    /// </summary>
+    public bool Interactive { get; set; }
+
     public bool HasAdditionalType(AdditionalTypeEnum type)
         => Additional && (AdditionalTypes == null || !AdditionalTypes.Any() || AdditionalTypes.Contains(type));
 

@@ -20,7 +20,7 @@ public class TxtBuilder(Options options, ILogger logger) : BuilderBase(options, 
 
         foreach (var chapter in book.Chapters.Where(c => c.IsValid))
         {
-            await file.WriteLineAsync("   " + chapter.Title);
+            await file.WriteLineAsync("   " + chapter.Title.DecodeText());
             await file.WriteLineAsync();
 
             var prettyText = chapter.Content.PrettyHtml().AsHtmlDoc().DocumentNode.GetText();

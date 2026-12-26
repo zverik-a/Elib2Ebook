@@ -43,7 +43,7 @@ public class BookriverGetter(BookGetterConfig config) : GetterBase(config)
         {
             Config.Logger.LogInformation("Успешно авторизовались");
             _token = data.Token;
-            Config.CookieContainer.Add(new Cookie("authToken", _token, "/", SystemUrl.Host));
+            Config.CookieContainer.Add(new Cookie("authToken", _token, "/", SystemUrl.Host) { Secure = true });
         }
         else
         {

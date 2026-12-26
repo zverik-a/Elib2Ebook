@@ -322,12 +322,12 @@ public class Fb2Builder : BuilderBase
             {
                 if (string.IsNullOrWhiteSpace(textNode))
                 {
-                    parent.Add(node.InnerText);
+                    parent.Add(node.InnerText.DecodeText().CleanInvalidXmlChars());
                 }
                 else
                 {
                     var tag = CreateXElement(textNode);
-                    tag.Value = node.InnerText;
+                    tag.Value = node.InnerText.DecodeText().CleanInvalidXmlChars();
                     parent.Add(tag);
                 }
             }
@@ -335,7 +335,7 @@ public class Fb2Builder : BuilderBase
             {
                 var a = CreateXElement("a");
                 a.SetAttributeValue(_xlink + "href", href);
-                a.Value = node.InnerText;
+                a.Value = node.InnerText.DecodeText().CleanInvalidXmlChars();
 
                 if (string.IsNullOrWhiteSpace(textNode))
                 {

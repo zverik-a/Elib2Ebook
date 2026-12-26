@@ -73,7 +73,14 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
             var extension = Path.GetExtension(uri.GetFileName());
             var fullName = Guid.NewGuid() + (string.IsNullOrWhiteSpace(extension) ? ".jpg" : extension);
 
-            return await TempFile.Create(uri, Config.TempFolder.Path, fullName, stream);
+            var file = await TempFile.Create(uri, Config.TempFolder.Path, fullName, stream);
+            if (file == null)
+            {
+                Config.Logger.LogWarning($"Не удалось загрузить картинку {uri}. Ответ пустой");
+                Config.AddFailure();
+            }
+
+            return file;
         }
         catch (Exception ex)
         {

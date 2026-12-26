@@ -60,7 +60,7 @@ public class JaomixGetter(BookGetterConfig config) : GetterBase(config)
         while (doc.QuerySelector("div.themeform div.h-captcha, div.themeform div.but-captcha") != null)
         {
             Config.Logger.LogInformation($"Обнаружена капча. Перейдите по ссылке {url}, введите капчу и нажмите Enter...");
-            WaitForCaptcha(url, Console.IsInputRedirected ? TextReader.Null : Console.In);
+            WaitForCaptcha(url, Config.Options.Interactive && !Console.IsInputRedirected ? Console.In : TextReader.Null);
             doc = await Config.Client.GetHtmlDocWithTriesAsync(url);
         }
 

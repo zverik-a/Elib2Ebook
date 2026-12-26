@@ -223,6 +223,25 @@ public class BookGetterConfig : IDisposable
         return new BookGetterConfig(options, client, cookieContainer, TempFolderFactory.Create(options.TempPath), logger);
     }
 
+    private static HttpClientHandler CreateFlareHandler(Options options, CookieContainer container, IWebProxy proxy)
+    {
+        var handler = new HttpClientHandler
+        {
+            AllowAutoRedirect = false,
+            AutomaticDecompression = DecompressionMethods.All,
+            CookieContainer = container,
+            Proxy = proxy,
+            UseProxy = proxy != null,
+        };
+
+        if (SkipCertificateCheck(options))
+        {
+            handler.ServerCertificateCustomValidationCallback = (_, _, _, _) => true;
+        }
+
+        return handler;
+    }
+
     public static HttpClient CreateClient(Options options, CookieContainer container, ILogger logger)
     {
         var hasProxy = !string.IsNullOrEmpty(options.Proxy);
@@ -251,7 +270,10 @@ public class BookGetterConfig : IDisposable
             };
         }
 
-        HttpMessageHandler rootHandler = new RedirectHandler(socketsHandler, logger)
+        // FlareSolverrSharp кладет cookie только в HttpClientHandler, с SocketsHttpHandler он падает
+        var networkHandler = string.IsNullOrWhiteSpace(options.Flare) ? (HttpMessageHandler)socketsHandler : CreateFlareHandler(options, container, socketsHandler.Proxy);
+
+        HttpMessageHandler rootHandler = new RedirectHandler(networkHandler, logger)
         {
             Delay = options.Delay,
         };

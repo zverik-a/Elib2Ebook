@@ -47,6 +47,7 @@
                     StateHasChanged();
                     getterConfig.Options.NoChapters = false;
 
+                    var failuresBefore = getterConfig.Failures;
                     using var book = await getter.Get(url.AsUri());
                     foreach (var format in options.Format)
                     {
@@ -62,7 +63,15 @@
                         await JsRuntime.InvokeVoidAsync("downloadFileFromStream", Path.GetFileName(file.Name), streamRef);
                     }
 
-                    Snackbar.Add($"Генерация книги {GetBookName(url, _shortBook).CoverQuotes()} завершена", Severity.Success);
+                    var lost = getterConfig.Failures - failuresBefore;
+                    if (lost > 0)
+                    {
+                        Snackbar.Add($"Книга {GetBookName(url, _shortBook).CoverQuotes()} сохранена не полностью: не загружено глав и картинок: {lost}", Severity.Warning);
+                    }
+                    else
+                    {
+                        Snackbar.Add($"Генерация книги {GetBookName(url, _shortBook).CoverQuotes()} завершена", Severity.Success);
+                    }
                 }
                 catch (Exception ex)
                 {

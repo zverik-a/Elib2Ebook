@@ -124,9 +124,9 @@ public static class StringExtensions
     // &lt; и &gt; остаются сущностями: иначе текст вроде "<b>" превратился бы в разметку
     private static string DecodeOnce(string self)
     {
-        var guarded = Regex.Replace(self, "&(lt|#0*60|#x0*3[cC]);", "\uE000");
-        guarded = Regex.Replace(guarded, "&(gt|#0*62|#x0*3[eE]);", "\uE001");
-        return HttpUtility.HtmlDecode(guarded).Replace("\uE000", "&lt;").Replace("\uE001", "&gt;");
+        var guarded = Regex.Replace(self, "&(lt|#0*60|#[xX]0*3[cC]);", "\uFDD0");
+        guarded = Regex.Replace(guarded, "&(gt|#0*62|#[xX]0*3[eE]);", "\uFDD1");
+        return HttpUtility.HtmlDecode(guarded).Replace("\uFDD0", "&lt;").Replace("\uFDD1", "&gt;");
     }
 
     /// <summary>
