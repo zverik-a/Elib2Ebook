@@ -101,7 +101,7 @@ public class RomfantGetter(BookGetterConfig config) : GetterBase(config)
                 var content = p.GetText();
                 if (!string.IsNullOrWhiteSpace(content))
                 {
-                    sb.AppendLine(content.CoverTag("p"));
+                    sb.AppendLine(content.HtmlEncode().CoverTag("p"));
                 }
             }
         }

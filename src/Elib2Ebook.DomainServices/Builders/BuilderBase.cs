@@ -39,7 +39,7 @@ public abstract class BuilderBase(Options options, ILogger logger)
     /// <param name="book"></param>
     /// <returns></returns>
     protected virtual string GetTitle(Book book)
-        => BookNameBuilder.Build(Options.BookNamePattern, book).Crop(100);
+        => BookNameBuilder.Build(Options.BookNamePattern, book).Crop(100).CropBytes(200);
 
     /// <summary>
     ///  Создание  файла
@@ -115,6 +115,13 @@ public abstract class BuilderBase(Options options, ILogger logger)
 
         try
         {
+            // TIFF не декодируем: в ImageSharp 2.1 на нем есть известное зависание (GHSA-wmxv-xphr-5c9g)
+            await using var stream = source.GetStream();
+            if ((await Image.DetectFormatAsync(stream))?.Name == "TIFF")
+            {
+                return null;
+            }
+
             using var image = await Image.LoadAsync(source.FilePath);
             if (image.Frames.Count > 1)
             {

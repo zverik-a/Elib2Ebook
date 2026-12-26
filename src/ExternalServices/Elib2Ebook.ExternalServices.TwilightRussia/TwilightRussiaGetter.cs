@@ -85,7 +85,7 @@ public class TwilightRussiaGetter(BookGetterConfig config) : GetterBase(config)
             var nodeText = node.GetText();
             if (!string.IsNullOrWhiteSpace(nodeText))
             {
-                text.Append(nodeText.CoverTag("p"));
+                text.Append(nodeText.HtmlEncode().CoverTag("p"));
             }
         }
 

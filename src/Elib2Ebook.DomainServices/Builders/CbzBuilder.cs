@@ -47,7 +47,7 @@ public class CbzBuilder(Options options, ILogger logger) : BuilderBase(options, 
             foreach (var original in images)
             {
                 var image = converted.GetValueOrDefault(original.FullName) ?? original;
-                var entry = archive.CreateEntry($"{++c}{image.Extension}", CompressionLevel.Optimal);
+                var entry = archive.CreateEntry($"{++c:D5}{image.Extension}", CompressionLevel.Optimal);
                 await using var entryStream = entry.Open();
                 await using var fileStream = image.GetStream();
                 await fileStream.CopyToAsync(entryStream);

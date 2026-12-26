@@ -74,7 +74,7 @@ public class BookInBookGetter(BookGetterConfig config) : GetterBase(config)
             }
 
             var doc = await response.Content.ReadAsStreamAsync().ContinueWith(t => t.Result.AsHtmlDoc());
-            var text = doc.GetTextBySelector("#PAGE_TEXT").Deserialize<string>().HtmlDecode();
+            var text = doc.QuerySelector("#PAGE_TEXT").InnerText.HtmlDecode().Deserialize<string>().HtmlDecode();
             using var sr = new StringReader(text);
 
             while (true)
@@ -90,7 +90,7 @@ public class BookInBookGetter(BookGetterConfig config) : GetterBase(config)
                     continue;
                 }
 
-                sb.Append(line.CoverTag("p"));
+                sb.Append(line.DecodeText().HtmlEncode().CoverTag("p"));
             }
         }
     }

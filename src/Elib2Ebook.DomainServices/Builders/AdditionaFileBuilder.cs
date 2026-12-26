@@ -17,7 +17,7 @@ public class AdditionaFileBuilder(Options options, ILogger logger)
 
     public async Task Build(Book book)
     {
-        var additionalPath = BookNameBuilder.Build(options.BookNamePattern, book).Crop(100);
+        var additionalPath = BookNameBuilder.Build(options.BookNamePattern, book).Crop(100).CropBytes(200);
         if (!string.IsNullOrWhiteSpace(options.SavePath))
         {
             additionalPath = Path.Combine(options.SavePath, additionalPath);
@@ -28,15 +28,17 @@ public class AdditionaFileBuilder(Options options, ILogger logger)
         if (options.HasAdditionalType(AdditionalTypeEnum.Images))
         {
             logger.LogInformation("Начинаю сохранение изображений из книги");
+            var number = 0;
             foreach (var chapter in book.Chapters ?? [])
             {
+                number++;
                 if (!chapter.Images.Any())
                 {
                     logger.LogInformation($"В главе {chapter.Title.CoverQuotes()} нет изображений");
                     continue;
                 }
 
-                var subPath = Path.Combine(additionalPath, AdditionalTypeEnum.Images.ToString(), chapter.Title.RemoveInvalidChars().Crop(100));
+                var subPath = Path.Combine(additionalPath, AdditionalTypeEnum.Images.ToString(), $"{number:D3} {chapter.Title.RemoveInvalidChars().Crop(100).CropBytes(200)}");
                 CreateDirectory(subPath);
 
                 logger.LogInformation($"Начинаю сохранение изображений из части {chapter.Title.CoverQuotes()}");

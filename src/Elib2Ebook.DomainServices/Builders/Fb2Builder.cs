@@ -143,7 +143,7 @@ public class Fb2Builder : BuilderBase
         await using var inputFile = tempFile.GetStream();
         await writer.WriteStartElementAsync(null, "binary", null);
         await writer.WriteAttributeStringAsync(null, "id", null, tempFile.FullName);
-        await writer.WriteAttributeStringAsync(null, "content-type", null, "image/" + tempFile.Extension.TrimStart('.'));
+        await writer.WriteAttributeStringAsync(null, "content-type", null, "image/" + tempFile.Extension.TrimStart('.').ToLowerInvariant().Replace("jpg", "jpeg"));
         using var br = new BinaryReader(inputFile);
 
         do

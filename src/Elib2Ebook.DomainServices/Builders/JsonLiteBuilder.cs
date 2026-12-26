@@ -58,7 +58,7 @@ public class ShortChapterConverter : JsonConverter<Chapter>
 
 public class JsonLiteBuilder(Options options, ILogger logger) : BuilderBase(options, logger)
 {
-    protected override string Extension => "json";
+    protected override string Extension => "lite.json";
 
     protected override async Task BuildInternal(Book book, string fileName)
     {

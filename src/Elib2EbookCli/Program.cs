@@ -67,7 +67,38 @@ internal static class Program
 
     private static async Task<int> Run(Options options, ILogger logger)
     {
-        var urls = options.Url.Select(u => u.AsUri()).ToList();
+        var urls = new List<Uri>();
+        foreach (var value in options.Url)
+        {
+            if (!Uri.TryCreate(value, UriKind.Absolute, out var parsed) || string.IsNullOrEmpty(parsed.Host))
+            {
+                logger.LogInformation($"Неверная ссылка {value.CoverQuotes()}");
+                return EXIT_BAD_INPUT;
+            }
+
+            urls.Add(parsed);
+        }
+
+        // Проверяем параметры до загрузки, чтобы не скачивать книгу впустую
+        try
+        {
+            foreach (var format in options.Format)
+            {
+                BuilderProvider.Get(format, options, logger);
+            }
+        }
+        catch (ArgumentException ex)
+        {
+            logger.LogInformation($"{ex.Message}. Допустимые значения: epub, fb2, cbz, txt, json, json_lite");
+            return EXIT_BAD_INPUT;
+        }
+
+        if (options.Timeout <= 0)
+        {
+            logger.LogInformation("Timeout должен быть больше нуля");
+            return EXIT_BAD_INPUT;
+        }
+
         if (urls.Select(u => u.Host).Distinct().Count() > 1)
         {
             logger.LogInformation("Все переданные ссылки должны быть с одного сайта");

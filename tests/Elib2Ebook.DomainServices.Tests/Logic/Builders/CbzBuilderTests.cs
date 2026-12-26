@@ -51,12 +51,12 @@ public class CbzBuilderTests : IDisposable
     [Fact]
     public async Task WithoutWebp_KeepsOriginalImages()
     {
-        Assert.Equal(["1.png", "2.svg"], await BuildAndListEntries(webp: false));
+        Assert.Equal(["00001.png", "00002.svg"], await BuildAndListEntries(webp: false));
     }
 
     [Fact]
     public async Task WithWebp_ConvertsRasterImages_AndKeepsOrderAndSvg()
     {
-        Assert.Equal(["1.webp", "2.svg"], await BuildAndListEntries(webp: true));
+        Assert.Equal(["00001.webp", "00002.svg"], await BuildAndListEntries(webp: true));
     }
 }

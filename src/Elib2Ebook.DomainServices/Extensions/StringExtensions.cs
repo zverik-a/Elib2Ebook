@@ -79,6 +79,27 @@ public static class StringExtensions
     }
 
     /// <summary>
+    /// Обрезка по числу байт UTF-8 (лимит имени файла в Linux — 255 байт), не разрывая символы
+    /// </summary>
+    public static string CropBytes(this string self, int bytes)
+    {
+        var length = 0;
+        var used = 0;
+        foreach (var rune in self.EnumerateRunes())
+        {
+            used += rune.Utf8SequenceLength;
+            if (used > bytes)
+            {
+                break;
+            }
+
+            length += rune.Utf16SequenceLength;
+        }
+
+        return self[..length];
+    }
+
+    /// <summary>
     /// HtmlDecode
     /// </summary>
     /// <param name="self"></param>

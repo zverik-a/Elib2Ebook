@@ -242,7 +242,7 @@ public partial class EpubBuilder(Options options, ILogger logger) : BuilderBase(
             Write(book);
             await _writer.Write(fileName, _images);
 
-            if (!_converted.IsEmpty)
+            if (!_converted.IsEmpty || _images.Count > 0 && book.Chapters.SelectMany(c => c.Images).Any(i => WEBP_EXTENSION.Equals(i.Extension, StringComparison.OrdinalIgnoreCase)))
             {
                 FixWebpMediaTypes(fileName);
             }
