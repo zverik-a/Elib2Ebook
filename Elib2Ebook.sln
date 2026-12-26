@@ -152,6 +152,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Elib2Ebook.ExternalServices
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Elib2Ebook.ExternalServices.Tests", "tests\Elib2Ebook.ExternalServices.Tests\Elib2Ebook.ExternalServices.Tests.csproj", "{6D0A6D60-F711-4017-AE6C-CA1ABD63572F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Elib2Ebook.ExternalServices.ComX", "src\ExternalServices\Elib2Ebook.ExternalServices.ComX\Elib2Ebook.ExternalServices.ComX.csproj", "{4E94B424-4F2D-40BF-96A6-57651DFCEF42}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -1002,6 +1004,18 @@ Global
 		{6D0A6D60-F711-4017-AE6C-CA1ABD63572F}.Release|x64.Build.0 = Release|Any CPU
 		{6D0A6D60-F711-4017-AE6C-CA1ABD63572F}.Release|x86.ActiveCfg = Release|Any CPU
 		{6D0A6D60-F711-4017-AE6C-CA1ABD63572F}.Release|x86.Build.0 = Release|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Debug|x64.Build.0 = Debug|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Debug|x86.Build.0 = Debug|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Release|x64.ActiveCfg = Release|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Release|x64.Build.0 = Release|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Release|x86.ActiveCfg = Release|Any CPU
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -1078,5 +1092,6 @@ Global
 		{76924193-4339-4BC8-8C0B-CA5F0A5047FB} = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
 		{8042BF60-B374-4C40-BB55-7405736A711A} = {EC9257F5-F59F-4F7C-B316-A153DCB9501C}
 		{6D0A6D60-F711-4017-AE6C-CA1ABD63572F} = {0C88DD14-F956-CE84-757C-A364CCF449FC}
+		{4E94B424-4F2D-40BF-96A6-57651DFCEF42} = {EC9257F5-F59F-4F7C-B316-A153DCB9501C}
 	EndGlobalSection
 EndGlobal
