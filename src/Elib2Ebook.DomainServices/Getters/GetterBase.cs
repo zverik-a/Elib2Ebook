@@ -31,7 +31,7 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
     {
         var message = new HttpRequestMessage(HttpMethod.Get, uri);
         message.Version = Config.Client.DefaultRequestVersion;
-        message.Options.Set(BookGetterConfig.PictureSiteHost, SystemUrl.Host);
+        message.Options.Set(BookGetterConfig.PictureSite, SystemUrl);
 
         foreach (var header in Config.Client.DefaultRequestHeaders)
         {

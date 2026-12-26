@@ -106,7 +106,8 @@ public class BookGetterConfig : IDisposable
             }
 
             // Здесь заголовки клиента по умолчанию уже добавлены в запрос, поэтому убирать их нужно именно тут
-            if (request.Options.TryGetValue(PictureSiteHost, out var siteHost) && !request.RequestUri!.IsSameSubDomain(new Uri($"https://{siteHost}/")))
+            if (request.Options.TryGetValue(PictureSite, out var site) &&
+                (!request.RequestUri!.IsSameSubDomain(site) || (site.Scheme == Uri.UriSchemeHttps && request.RequestUri.Scheme == Uri.UriSchemeHttp)))
             {
                 DropCredentials(request);
             }
@@ -148,9 +149,9 @@ public class BookGetterConfig : IDisposable
     }
 
     /// <summary>
-    /// Метка запроса картинки: хост сайта, которому принадлежат секреты клиента
+    /// Метка запроса картинки: адрес сайта, которому принадлежат секреты клиента
     /// </summary>
-    public static readonly HttpRequestOptionsKey<string> PictureSiteHost = new("elib2ebook.siteHost");
+    public static readonly HttpRequestOptionsKey<Uri> PictureSite = new("elib2ebook.site");
 
     private static readonly string[] CredentialHeaders =
         ["Authorization", "Cookie", "Session-Id", "Token", "signature", "auth-token", "access-token", "X-AT-Certificate", "X-CSRF-TOKEN", "X-XSRF-TOKEN"];

@@ -56,19 +56,22 @@ public static class UriExtension
         }.Uri;
     }
 
+    /// <summary>
+    /// Убирается только начальный www.: иначе чужой домен с "www." в середине совпадал бы с нашим
+    /// </summary>
+    private static string BareHost(Uri uri)
+    {
+        var host = Idn.GetAscii(uri.Host);
+        return host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? host[4..] : host;
+    }
+
     public static bool IsSameHost(this Uri self, Uri url)
     {
-        return string.Equals(Idn.GetAscii(self.Host).Replace("www.", ""), Idn.GetAscii(url.Host).Replace("www.", ""), StringComparison.InvariantCultureIgnoreCase);
+        return string.Equals(BareHost(self), BareHost(url), StringComparison.OrdinalIgnoreCase);
     }
 
     public static bool IsSameSubDomain(this Uri self, Uri url)
     {
-        var urlParts = url.Host.Replace("www.", string.Empty).Split(".");
-        var selfParts = self.Host.Replace("www.", string.Empty).Split(".");
-
-        return selfParts.Length >= urlParts.Length && string.Equals(
-            Idn.GetAscii(string.Join(".", selfParts[^urlParts.Length..])),
-            Idn.GetAscii(string.Join(".", urlParts)),
-            StringComparison.InvariantCultureIgnoreCase);
+        return self.IsSameHost(url) || BareHost(self).EndsWith("." + BareHost(url), StringComparison.OrdinalIgnoreCase);
     }
 }

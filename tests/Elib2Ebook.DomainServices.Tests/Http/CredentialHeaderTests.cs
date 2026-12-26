@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using Elib2Ebook.DomainServices.Configs;
+using Elib2Ebook.DomainServices.Extensions;
 
 namespace Elib2Ebook.DomainServices.Tests.Http;
 
@@ -76,6 +77,28 @@ public class CredentialHeaderTests
         Assert.False(BookGetterConfig.SkipCertificateCheck(TestHelpers.CreateOptions(o => o.Token = "t")));
         Assert.False(BookGetterConfig.SkipCertificateCheck(TestHelpers.CreateOptions(o => o.Password = "p")));
         Assert.True(BookGetterConfig.SkipCertificateCheck(TestHelpers.CreateOptions()));
+    }
+
+    [Theory]
+    [InlineData("https://sitwww.e.invalid/", "https://site.invalid/")]
+    [InlineData("https://a.sitwww.e.invalid/", "https://site.invalid/")]
+    public void LookalikeHost_IsNotTheSite(string host, string site)
+    {
+        Assert.False(new Uri(host).IsSameHost(new Uri(site)));
+        Assert.False(new Uri(host).IsSameSubDomain(new Uri(site)));
+    }
+
+    [Fact]
+    public async Task PictureOverPlainHttp_FromHttpsSite_GetsNoCredentials()
+    {
+        var picture = Serve("127.0.0.1");
+        using var config = TestHelpers.CreateConfig();
+        config.Client.DefaultRequestHeaders.Add("Authorization", "Bearer SECRET");
+        using var getter = new TestGetter(config) { Site = new Uri("https://127.0.0.1/") };
+
+        await getter.Picture(picture.Url);
+
+        Assert.Null((await picture.Headers)["Authorization"]);
     }
 
     [Theory]
