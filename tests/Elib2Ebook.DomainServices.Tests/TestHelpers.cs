@@ -40,5 +40,7 @@ internal class TestGetter(BookGetterConfig config) : GetterBase(config)
 
     public static void Captcha(TextReader input) => WaitForCaptcha(new Uri("https://test.invalid/"), input);
 
+    public Task<IEnumerable<Chapter>> FromEpub(Elib2Ebook.Domain.Common.TempFile file) => FillChaptersFromEpub(file);
+
     public override Task<Book> Get(Uri url) => throw new NotSupportedException();
 }

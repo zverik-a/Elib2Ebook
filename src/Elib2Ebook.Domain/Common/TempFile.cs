@@ -52,7 +52,7 @@ public class TempFile : IDisposable
 
         var tempFile = new TempFile(url, directory, name, extension);
 
-        await using var file = File.OpenWrite(tempFile.FilePath);
+        await using var file = File.Create(tempFile.FilePath);
         await stream.CopyToAsync(file);
 
         return tempFile;

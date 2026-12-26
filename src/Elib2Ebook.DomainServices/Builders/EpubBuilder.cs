@@ -153,10 +153,17 @@ public partial class EpubBuilder(Options options, ILogger logger) : BuilderBase(
             Logger.LogWarning($"Пропущено пустых глав: {skipped}");
         }
 
+        // Одна картинка может быть в нескольких главах, а в epub ее нужно положить один раз
+        var added = new HashSet<string>();
         foreach (var chapter in validChapters)
         {
             foreach (var image in chapter.Images)
             {
+                if (!added.Add(image.FullName))
+                {
+                    continue;
+                }
+
                 if (_converted.TryGetValue(image.FullName, out var converted))
                 {
                     // EpubSharp не знает тип image/webp — тип исправляется после записи в FixWebpMediaTypes

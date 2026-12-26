@@ -212,6 +212,9 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
         await using var stream = shortFile.GetStream();
         var epubBook = EpubReader.Read(stream, true, Encoding.UTF8);
 
+        // Картинки этого epub: путь внутри него -> временный файл
+        var saved = new Dictionary<string, TempFile>();
+
         if (epubBook.TableOfContents.Count > 0)
         {
             var current = epubBook.TableOfContents.First();
@@ -226,7 +229,7 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
                 };
 
                 var content = GetContent(epubBook, current);
-                chapter.Images = await GetImages(content, epubBook);
+                chapter.Images = await GetImages(content, epubBook, saved);
                 chapter.Content = content.DocumentNode.RemoveNodes("h1, h2, h3").InnerHtml;
                 result.Add(chapter);
             } while ((current = current.Next) != null);
@@ -254,7 +257,7 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
             };
 
             var content = sb.AsHtmlDoc();
-            chapter.Images = await GetImages(content, epubBook);
+            chapter.Images = await GetImages(content, epubBook, saved);
             chapter.Content = content.DocumentNode.InnerHtml;
             result.Add(chapter);
         }
@@ -262,7 +265,7 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
         return result;
     }
 
-    private async Task<IEnumerable<TempFile>> GetImages(HtmlDocument doc, EpubBook book)
+    private async Task<IEnumerable<TempFile>> GetImages(HtmlDocument doc, EpubBook book, Dictionary<string, TempFile> saved)
     {
         var images = new List<TempFile>();
         foreach (var img in doc.QuerySelectorAll("img"))
@@ -287,7 +290,13 @@ public abstract class GetterBase(BookGetterConfig config) : IDisposable
                 continue;
             }
 
-            var image = await TempFile.Create(null, Config.TempFolder.Path, t.Href, t.Content);
+            // Имя уникальное: в разных epub (эпизодах) бывают разные картинки с одинаковым именем
+            if (!saved.TryGetValue(t.AbsolutePath, out var image))
+            {
+                image = await TempFile.Create(null, Config.TempFolder.Path, Guid.NewGuid() + Path.GetExtension(t.Href), t.Content);
+                saved[t.AbsolutePath] = image;
+            }
+
             img.Attributes["src"].Value = image.FullName;
             images.Add(image);
         }

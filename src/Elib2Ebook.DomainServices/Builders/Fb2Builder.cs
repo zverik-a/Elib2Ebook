@@ -272,7 +272,11 @@ public class Fb2Builder : BuilderBase
 
             foreach (var image in chapter.Images)
             {
-                _images.Add(image);
+                // Одна картинка может быть в нескольких главах, а id <binary> должен быть уникальным
+                if (_images.All(i => i.FullName != image.FullName))
+                {
+                    _images.Add(image);
+                }
             }
         }
     }
