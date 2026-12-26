@@ -124,9 +124,13 @@ public static class StringExtensions
     // &lt; и &gt; остаются сущностями: иначе текст вроде "<b>" превратился бы в разметку
     private static string DecodeOnce(string self)
     {
-        var guarded = Regex.Replace(self, "&(lt|#0*60|#[xX]0*3[cC]);", "\uFDD0");
-        guarded = Regex.Replace(guarded, "&(gt|#0*62|#[xX]0*3[eE]);", "\uFDD1");
-        return HttpUtility.HtmlDecode(guarded).Replace("\uFDD0", "&lt;").Replace("\uFDD1", "&gt;");
+        // Что означает сущность, решает сам декодер: он принимает и "&#+60;", и "&# 60;"
+        return Regex.Replace(self, "&[^&;]+;", match => HttpUtility.HtmlDecode(match.Value) switch
+        {
+            "<" => "&lt;",
+            ">" => "&gt;",
+            var decoded => decoded,
+        });
     }
 
     /// <summary>

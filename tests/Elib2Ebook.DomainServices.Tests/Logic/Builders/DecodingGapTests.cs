@@ -45,6 +45,9 @@ public class DecodingGapTests : IDisposable
 
     [Theory]
     [InlineData("&#X3C;i&#X3E;", "&lt;i&gt;")]
+    [InlineData("&#+60;i&#+62;", "&lt;i&gt;")]
+    [InlineData("&# 60;i&#62 ;", "&lt;i&gt;")]
+    [InlineData("&amp;#+60;i&amp;#+62;", "&lt;i&gt;")]
     [InlineData("a\uE000b", "a\uE000b")]
     public void HtmlDecode_NeverCreatesMarkup(string input, string expected)
     {
