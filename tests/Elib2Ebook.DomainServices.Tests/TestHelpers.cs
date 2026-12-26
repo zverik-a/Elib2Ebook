@@ -30,7 +30,11 @@ internal static class TestHelpers
 /// </summary>
 internal class TestGetter(BookGetterConfig config) : GetterBase(config)
 {
-    protected override Uri SystemUrl => new("https://test.invalid/");
+    public Uri Site { get; init; } = new("https://test.invalid/");
+
+    protected override Uri SystemUrl => Site;
+
+    public Task<Elib2Ebook.Domain.Common.TempFile> Picture(Uri uri) => SaveImage(uri);
 
     public IEnumerable<T> Slice<T>(ICollection<T> toc, Func<T, string> selector) => SliceToc(toc, selector);
 

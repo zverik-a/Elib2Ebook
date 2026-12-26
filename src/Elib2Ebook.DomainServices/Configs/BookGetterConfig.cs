@@ -12,8 +12,8 @@ public class BookGetterConfig : IDisposable
     public readonly ILogger Logger;
 
     /// <summary>
-    /// SocketsHttpHandler сам следует редиректам, кроме перехода HTTPS -> HTTP (из соображений безопасности).
-    /// Часть сайтов так делает, поэтому такие редиректы обрабатываем вручную. Также выдерживает --delay между запросами.
+    /// Следует редиректам (включая HTTPS -> HTTP, так делает часть сайтов), не передавая секреты чужим хостам
+    /// и по открытому HTTP. Также выдерживает --delay между запросами.
     /// </summary>
     private class RedirectHandler(HttpMessageHandler innerHandler, ILogger logger) : DelegatingHandler(innerHandler)
     {
@@ -82,13 +82,17 @@ public class BookGetterConfig : IDisposable
 
             foreach (var header in original.Headers)
             {
-                // Authorization не передаем на чужой хост
-                if (header.Key.Equals("Authorization", StringComparison.OrdinalIgnoreCase) && original.RequestUri?.Host != location.Host)
-                {
-                    continue;
-                }
-
                 request.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            }
+
+            foreach (var option in original.Options)
+            {
+                ((IDictionary<string, object>)request.Options)[option.Key] = option.Value;
+            }
+
+            if (MustDropCredentials(original.RequestUri!, location))
+            {
+                DropCredentials(request);
             }
 
             return request;
@@ -99,6 +103,12 @@ public class BookGetterConfig : IDisposable
             if (Delay > 0)
             {
                 await WaitForTurn(cancellationToken);
+            }
+
+            // Здесь заголовки клиента по умолчанию уже добавлены в запрос, поэтому убирать их нужно именно тут
+            if (request.Options.TryGetValue(PictureSiteHost, out var siteHost) && !request.RequestUri!.IsSameSubDomain(new Uri($"https://{siteHost}/")))
+            {
+                DropCredentials(request);
             }
 
             try
@@ -134,6 +144,30 @@ public class BookGetterConfig : IDisposable
                 logger.LogInformation(ex.Message);
                 throw;
             }
+        }
+    }
+
+    /// <summary>
+    /// Метка запроса картинки: хост сайта, которому принадлежат секреты клиента
+    /// </summary>
+    public static readonly HttpRequestOptionsKey<string> PictureSiteHost = new("elib2ebook.siteHost");
+
+    private static readonly string[] CredentialHeaders =
+        ["Authorization", "Cookie", "Session-Id", "Token", "signature", "auth-token", "access-token", "X-AT-Certificate", "X-CSRF-TOKEN", "X-XSRF-TOKEN"];
+
+    /// <summary>
+    /// Не должны ли секреты из запроса к from уходить на to: другой хост или переход на открытый HTTP
+    /// </summary>
+    public static bool MustDropCredentials(Uri from, Uri to) => from.Host != to.Host || (from.Scheme == Uri.UriSchemeHttps && to.Scheme == Uri.UriSchemeHttp);
+
+    public static bool SkipCertificateCheck(Options options) =>
+        !options.StrictSsl && string.IsNullOrWhiteSpace(options.Password) && string.IsNullOrWhiteSpace(options.Token);
+
+    private static void DropCredentials(HttpRequestMessage request)
+    {
+        foreach (var header in CredentialHeaders)
+        {
+            request.Headers.Remove(header);
         }
     }
 
@@ -185,6 +219,8 @@ public class BookGetterConfig : IDisposable
 
         var socketsHandler = new SocketsHttpHandler
         {
+            // Редиректы обрабатывает RedirectHandler: встроенный не убирает свои заголовки авторизации сайтов
+            AllowAutoRedirect = false,
             AutomaticDecompression = DecompressionMethods.All,
             CookieContainer = container,
             Proxy = hasProxy ? new WebProxy(options.Proxy.AsUri()) : null,
@@ -195,8 +231,8 @@ public class BookGetterConfig : IDisposable
             PooledConnectionLifetime = TimeSpan.FromMinutes(10),
         };
 
-        // С паролем проверяем сертификат всегда, чтобы его нельзя было перехватить подменным сертификатом
-        if (!options.StrictSsl && string.IsNullOrWhiteSpace(options.Password))
+        // С паролем или токеном проверяем сертификат всегда, чтобы его нельзя было перехватить подменным сертификатом
+        if (SkipCertificateCheck(options))
         {
             // У многих сайтов просроченные или самоподписанные сертификаты, поэтому по умолчанию проверка отключена
             socketsHandler.SslOptions = new SslClientAuthenticationOptions
