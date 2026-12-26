@@ -3,6 +3,9 @@ using Elib2Ebook.Domain.Common;
 using Elib2Ebook.DomainServices.Configs;
 using Elib2Ebook.DomainServices.Extensions;
 using Microsoft.Extensions.Logging;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Webp;
+using SixLabors.ImageSharp.Processing;
 
 namespace Elib2Ebook.DomainServices.Builders;
 
@@ -10,6 +13,8 @@ public abstract class BuilderBase(Options options, ILogger logger)
 {
     protected readonly Options Options = options;
     protected readonly ILogger Logger = logger;
+
+    protected const string WEBP_EXTENSION = ".webp";
 
     protected abstract string Extension { get; }
 
@@ -93,5 +98,45 @@ public abstract class BuilderBase(Options options, ILogger logger)
         await using var file = File.Create(fileName);
         await using var coverStream = cover.GetStream();
         await coverStream.CopyToAsync(file);
+    }
+
+    /// <summary>
+    /// Конвертация картинки в WebP в отдельный временный файл. Исходный файл не изменяется,
+    /// так как он может использоваться другими форматами (cbz, fb2) в этом же запуске.
+    /// </summary>
+    /// <returns>null, если картинку конвертировать не нужно или не удалось</returns>
+    protected async Task<TempFile> ConvertToWebp(TempFile source)
+    {
+        var extension = source.Extension?.ToLowerInvariant();
+        if (extension is ".svg" or WEBP_EXTENSION)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var image = await Image.LoadAsync(source.FilePath);
+            if (image.Frames.Count > 1)
+            {
+                // Анимированные картинки оставляем как есть
+                return null;
+            }
+
+            var maxSize = Options.MaxImageSize;
+            if (maxSize > 0 && (image.Width > maxSize || image.Height > maxSize))
+            {
+                image.Mutate(x => x.Resize(image.Width >= image.Height ? new Size(maxSize, 0) : new Size(0, maxSize)));
+            }
+
+            using var output = new MemoryStream();
+            await image.SaveAsync(output, new WebpEncoder { Quality = Math.Clamp(Options.WebpQuality, 1, 100) });
+
+            return await TempFile.Create(source.Url, source.Directory, source.Name + "_webp", WEBP_EXTENSION, output.ToArray());
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning($"Не удалось сконвертировать картинку {source.FullName} в WebP, оставляю исходную. {ex.Message}");
+            return null;
+        }
     }
 }

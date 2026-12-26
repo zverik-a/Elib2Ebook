@@ -81,7 +81,7 @@ public class Options
     [Option("strict-ssl", Required = false, HelpText = "Проверять SSL сертификаты сайтов (по умолчанию проверка отключена)")]
     public bool StrictSsl { get; set; }
 
-    [Option("webp", Required = false, HelpText = "Конвертировать картинки epub в WebP (меньше размер, но не все читалки поддерживают)")]
+    [Option("webp", Required = false, HelpText = "Конвертировать картинки epub и cbz в WebP (меньше размер, но не все читалки поддерживают)")]
     public bool Webp { get; set; }
 
     [Option("webp-quality", Required = false, HelpText = "Качество WebP (1-100)", Default = 85)]

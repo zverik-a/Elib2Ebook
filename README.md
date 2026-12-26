@@ -101,6 +101,7 @@ https://bookstab.ru/
 https://bookstime.ru/
 https://bookuruk.com/
 https://boovell.ru/
+https://com-x.life/
 https://dark-novels.ru/
 https://desu.me/
 https://dreame.com/

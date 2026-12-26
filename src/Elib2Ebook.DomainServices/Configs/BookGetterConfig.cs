@@ -21,6 +21,42 @@ public class BookGetterConfig : IDisposable
 
         public double Delay { get; init; }
 
+        // Общие для всех параллельных запросов: следующий допустимый момент старта запроса
+        private readonly object _gate = new();
+        private DateTime _nextStart = DateTime.MinValue;
+
+        // DDoS-Guard не присылает Retry-After; блокировка после 429 держится около 5 секунд
+        private static readonly TimeSpan TooManyRequestsCooldown = TimeSpan.FromSeconds(6);
+
+        private async Task WaitForTurn(CancellationToken cancellationToken)
+        {
+            TimeSpan wait;
+            lock (_gate)
+            {
+                var now = DateTime.UtcNow;
+                var start = _nextStart > now ? _nextStart : now;
+                _nextStart = start + TimeSpan.FromSeconds(Delay);
+                wait = start - now;
+            }
+
+            if (wait > TimeSpan.Zero)
+            {
+                await Task.Delay(wait, cancellationToken);
+            }
+        }
+
+        private void Cooldown()
+        {
+            lock (_gate)
+            {
+                var until = DateTime.UtcNow + TooManyRequestsCooldown;
+                if (until > _nextStart)
+                {
+                    _nextStart = until;
+                }
+            }
+        }
+
         private static bool IsRedirect(HttpResponseMessage response) => response is
         {
             StatusCode: HttpStatusCode.MovedPermanently or HttpStatusCode.Found or HttpStatusCode.SeeOther or HttpStatusCode.TemporaryRedirect or HttpStatusCode.PermanentRedirect,
@@ -60,9 +96,19 @@ public class BookGetterConfig : IDisposable
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            if (Delay > 0)
+            {
+                await WaitForTurn(cancellationToken);
+            }
+
             try
             {
                 var response = await base.SendAsync(request, cancellationToken);
+
+                if (Delay > 0 && response.StatusCode == HttpStatusCode.TooManyRequests)
+                {
+                    Cooldown();
+                }
 
                 for (var i = 0; i < MAX_REDIRECTS && IsRedirect(response); i++)
                 {
@@ -87,14 +133,6 @@ public class BookGetterConfig : IDisposable
             {
                 logger.LogInformation(ex.Message);
                 throw;
-            }
-            finally
-            {
-                if (Delay > 0)
-                {
-                    logger.LogInformation($"Жду {Delay} секунд(-ы)");
-                    await Task.Delay(TimeSpan.FromSeconds(Delay), cancellationToken);
-                }
             }
         }
     }

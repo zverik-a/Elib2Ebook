@@ -16,8 +16,6 @@ namespace Elib2Ebook.DomainServices.Builders;
 
 public partial class EpubBuilder(Options options, ILogger logger) : BuilderBase(options, logger)
 {
-    private const string WEBP_EXTENSION = ".webp";
-
     protected override string Extension => "epub";
 
     private readonly EpubWriter _writer = new();
@@ -86,46 +84,6 @@ public partial class EpubBuilder(Options options, ILogger logger) : BuilderBase(
         }
 
         return path.EndsWith(".svg", StringComparison.InvariantCultureIgnoreCase) ? ImageFormat.Svg : ImageFormat.Jpeg;
-    }
-
-    /// <summary>
-    /// Конвертация картинки в WebP в отдельный временный файл. Исходный файл не изменяется,
-    /// так как он может использоваться другими форматами (cbz, fb2) в этом же запуске.
-    /// </summary>
-    /// <returns>null, если картинку конвертировать не нужно или не удалось</returns>
-    private async Task<TempFile> ConvertToWebp(TempFile source)
-    {
-        var extension = source.Extension?.ToLowerInvariant();
-        if (extension is ".svg" or WEBP_EXTENSION)
-        {
-            return null;
-        }
-
-        try
-        {
-            using var image = await Image.LoadAsync(source.FilePath);
-            if (image.Frames.Count > 1)
-            {
-                // Анимированные картинки оставляем как есть
-                return null;
-            }
-
-            var maxSize = Options.MaxImageSize;
-            if (maxSize > 0 && (image.Width > maxSize || image.Height > maxSize))
-            {
-                image.Mutate(x => x.Resize(image.Width >= image.Height ? new Size(maxSize, 0) : new Size(0, maxSize)));
-            }
-
-            using var output = new MemoryStream();
-            await image.SaveAsync(output, new WebpEncoder { Quality = Math.Clamp(Options.WebpQuality, 1, 100) });
-
-            return await TempFile.Create(source.Url, source.Directory, source.Name + "_webp", WEBP_EXTENSION, output.ToArray());
-        }
-        catch (Exception ex)
-        {
-            Logger.LogWarning($"Не удалось сконвертировать картинку {source.FullName} в WebP, оставляю исходную. {ex.Message}");
-            return null;
-        }
     }
 
     private async Task ConvertImages(IEnumerable<TempFile> images)
