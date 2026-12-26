@@ -38,8 +38,8 @@ public class MyBookGetter(BookGetterConfig config) : GetterBase(config)
 
     public override Task Init()
     {
-        _apiClient = new HttpClient();
-        _apiClient.Timeout = Config.Client.Timeout;
+        // Тот же клиент, что и у остальных сайтов (--proxy, --delay, --strict-ssl), но со своими заголовками
+        _apiClient = BookGetterConfig.CreateClient(Config.Options, new CookieContainer(), Config.Logger);
         _apiClient.DefaultRequestHeaders.Add("User-Agent", "MyBook/6.6.0 (iPhone; iOS 16.0.3; Scale/3.00)");
         _apiClient.DefaultRequestHeaders.Add("Accept", "application/json; version=4");
         return Task.CompletedTask;

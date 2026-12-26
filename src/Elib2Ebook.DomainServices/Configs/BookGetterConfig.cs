@@ -218,12 +218,12 @@ public class BookGetterConfig : IDisposable
     public static BookGetterConfig GetDefault(Options options, ILogger logger)
     {
         var cookieContainer = new CookieContainer();
-        var client = GetClient(options, cookieContainer, logger);
+        var client = CreateClient(options, cookieContainer, logger);
 
         return new BookGetterConfig(options, client, cookieContainer, TempFolderFactory.Create(options.TempPath), logger);
     }
 
-    private static HttpClient GetClient(Options options, CookieContainer container, ILogger logger)
+    public static HttpClient CreateClient(Options options, CookieContainer container, ILogger logger)
     {
         var hasProxy = !string.IsNullOrEmpty(options.Proxy);
 

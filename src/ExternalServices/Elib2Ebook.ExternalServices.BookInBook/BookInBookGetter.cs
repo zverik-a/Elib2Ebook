@@ -63,6 +63,7 @@ public class BookInBookGetter(BookGetterConfig config) : GetterBase(config)
     private async Task<HtmlDocument> GetChapter(Uri url)
     {
         var sb = new StringBuilder();
+        string previous = null;
 
         for (var i = 1;; i++)
         {
@@ -74,7 +75,16 @@ public class BookInBookGetter(BookGetterConfig config) : GetterBase(config)
             }
 
             var doc = await response.Content.ReadAsStreamAsync().ContinueWith(t => t.Result.AsHtmlDoc());
-            var text = doc.QuerySelector("#PAGE_TEXT").InnerText.HtmlDecode().Deserialize<string>().HtmlDecode();
+            var raw = doc.QuerySelector("#PAGE_TEXT")?.InnerText.HtmlDecode();
+            var text = string.IsNullOrWhiteSpace(raw) ? null : raw.Deserialize<string>().HtmlDecode();
+
+            // После последней страницы: нет блока текста, пустой текст или повтор последней страницы
+            if (string.IsNullOrWhiteSpace(text) || text == previous)
+            {
+                return sb.AsHtmlDoc();
+            }
+
+            previous = text;
             using var sr = new StringReader(text);
 
             while (true)
